@@ -1,0 +1,10 @@
+apiVersion: v1
+data:
+  ALLOWED_ORIGINS: http://localhost:5173,http://localhost:8080
+  CACHE_PATH: /models
+  NVIDIA_VISIBLE_DEVCIES: all
+kind: ConfigMap
+metadata:
+  labels:
+    io.kompose.service: backend-backend--env
+  name: backend--env
