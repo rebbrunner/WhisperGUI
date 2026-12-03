@@ -1,0 +1,49 @@
+backend:
+  backend:
+    image:
+      repository: backend
+      tag: 0.0.1
+  nodeSelector: {}
+  ports:
+  - name: "8000"
+    port: 8000
+    targetPort: 8000
+  replicas: 1
+  tolerations: []
+  topologySpreadConstraints: []
+  type: ClusterIP
+backendEnv:
+  allowedOrigins: http://localhost:5173,http://localhost:8080
+  cachePath: /models
+  nvidiaVisibleDevcies: all
+frontend:
+  frontend:
+    image:
+      repository: frontend
+      tag: 0.0.1
+  nodeSelector: {}
+  ports:
+  - name: "80"
+    port: 80
+    targetPort: 80
+  replicas: 1
+  tolerations: []
+  topologySpreadConstraints: []
+  type: ClusterIP
+frontendEnv:
+  viteApiUrl: /api
+kubernetesClusterDomain: cluster.local
+proxy:
+  nodeSelector: {}
+  ports:
+  - name: "8080"
+    port: 8080
+    targetPort: 80
+  replicas: 1
+  tolerations: []
+  topologySpreadConstraints: []
+  type: ClusterIP
+  whisperGuiProxy:
+    image:
+      repository: whisper-gui-proxy
+      tag: 0.0.1

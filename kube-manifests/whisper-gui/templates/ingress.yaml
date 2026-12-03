@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "whisper-gui.fullname" . }}-main-ingress
+  labels:
+  {{- include "whisper-gui.labels" . | nindent 4 }}
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: whispergui.app
+    http:
+      paths:
+      - backend:
+          service:
+            name: '{{ include "whisper-gui.fullname" . }}-proxy'
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix

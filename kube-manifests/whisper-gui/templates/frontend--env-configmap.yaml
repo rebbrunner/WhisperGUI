@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "whisper-gui.fullname" . }}-frontend--env
+  labels:
+    io.kompose.service: frontend-frontend--env
+  {{- include "whisper-gui.labels" . | nindent 4 }}
+data:
+  VITE_API_URL: {{ .Values.frontendEnv.viteApiUrl | quote }}
