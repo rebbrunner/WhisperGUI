@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "whisper-gui.fullname" . }}-proxy
+  labels:
+    io.kompose.service: proxy
+  {{- include "whisper-gui.labels" . | nindent 4 }}
+  annotations:
+    kompose.cmd: C:\ProgramData\chocolatey\lib\kubernetes-kompose\tools\kompose.exe
+      convert
+    kompose.version: 1.38.0 (a8f5d1cbd)
+spec:
+  replicas: {{ .Values.proxy.replicas }}
+  selector:
+    matchLabels:
+      io.kompose.service: proxy
+    {{- include "whisper-gui.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        io.kompose.service: proxy
+      {{- include "whisper-gui.selectorLabels" . | nindent 8 }}
+      annotations:
+        kompose.cmd: C:\ProgramData\chocolatey\lib\kubernetes-kompose\tools\kompose.exe
+          convert
+        kompose.version: 1.38.0 (a8f5d1cbd)
+    spec:
+      containers:
+      - env:
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.proxy.whisperGuiProxy.image.repository }}:{{ .Values.proxy.whisperGuiProxy.image.tag
+          | default .Chart.AppVersion }}
+        name: whisper-gui-proxy
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        resources: {}
+      nodeSelector: {{- toYaml .Values.proxy.nodeSelector | nindent 8 }}
+      restartPolicy: Always
+      serviceAccountName: {{ include "whisper-gui.serviceAccountName" . }}
+      tolerations: {{- toYaml .Values.proxy.tolerations | nindent 8 }}
+      topologySpreadConstraints: {{- toYaml .Values.proxy.topologySpreadConstraints | nindent
+        8 }}

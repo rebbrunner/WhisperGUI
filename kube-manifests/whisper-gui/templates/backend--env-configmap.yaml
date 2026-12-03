@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "whisper-gui.fullname" . }}-backend--env
+  labels:
+    io.kompose.service: backend-backend--env
+  {{- include "whisper-gui.labels" . | nindent 4 }}
+data:
+  ALLOWED_ORIGINS: {{ .Values.backendEnv.allowedOrigins | quote }}
+  CACHE_PATH: {{ .Values.backendEnv.cachePath | quote }}
+  NVIDIA_VISIBLE_DEVCIES: {{ .Values.backendEnv.nvidiaVisibleDevcies | quote }}

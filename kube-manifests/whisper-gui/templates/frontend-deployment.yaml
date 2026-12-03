@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "whisper-gui.fullname" . }}-frontend
+  labels:
+    io.kompose.service: frontend
+  {{- include "whisper-gui.labels" . | nindent 4 }}
+  annotations:
+    kompose.cmd: C:\ProgramData\chocolatey\lib\kubernetes-kompose\tools\kompose.exe
+      convert
+    kompose.version: 1.38.0 (a8f5d1cbd)
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      io.kompose.service: frontend
+    {{- include "whisper-gui.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        io.kompose.service: frontend
+      {{- include "whisper-gui.selectorLabels" . | nindent 8 }}
+      annotations:
+        kompose.cmd: C:\ProgramData\chocolatey\lib\kubernetes-kompose\tools\kompose.exe
+          convert
+        kompose.version: 1.38.0 (a8f5d1cbd)
+    spec:
+      containers:
+      - env:
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        envFrom:
+        - configMapRef:
+            name: {{ include "whisper-gui.fullname" . }}-frontend--env
+        image: {{ .Values.frontend.frontend.image.repository }}:{{ .Values.frontend.frontend.image.tag
+          | default .Chart.AppVersion }}
+        name: frontend
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        resources: {}
+      nodeSelector: {{- toYaml .Values.frontend.nodeSelector | nindent 8 }}
+      restartPolicy: Always
+      serviceAccountName: {{ include "whisper-gui.serviceAccountName" . }}
+      tolerations: {{- toYaml .Values.frontend.tolerations | nindent 8 }}
+      topologySpreadConstraints: {{- toYaml .Values.frontend.topologySpreadConstraints
+        | nindent 8 }}
